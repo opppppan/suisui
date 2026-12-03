@@ -465,7 +465,7 @@ function updWorld(dt){
   wd.nd-=ds*.55;if(wd.nd<=0){spawnDecor();wd.nd=wd.loop?60:rand(30,80)}
   for(const o of wd.decor)o.x-=ds*o.par;
   wd.decor=wd.decor.filter(o=>o.x>(o.k==='land'?-130:-50));
-  wd.na-=dt;if(wd.na<=0&&wd.amb.length<30){wd.na=rand(.1,.3);spawnAmb()}
+  wd.na-=dt;if(wd.na<=0&&wd.amb.length<14){wd.na=rand(.25,.6);spawnAmb()}
   for(const a of wd.amb){a.x-=ds*a.par;a.y+=a.vy*dt;a.x+=Math.sin(wd.t*2+a.ph)*.12;if(a.life!==undefined)a.life-=dt}
   wd.amb=wd.amb.filter(a=>a.y>TOP-3&&a.y<FLOOR+6&&a.x>-4&&(a.life===undefined||a.life>0));
 }
@@ -582,7 +582,7 @@ function skyIn(x,y,w,h,seed){ctx.save();rr(x,y,w,h,1);ctx.clip();
   ctx.globalAlpha=1;ctx.restore()}
 const DREAM={
   land:drawLand,
-  cloud(o){ctx.globalAlpha=.95;ctx.drawImage(CLOUDS[Math.floor(o.seed)%3],o.x,o.y,100*o.s,40*o.s);ctx.globalAlpha=1},
+  cloud(o){ctx.globalAlpha=g?.7:.95;ctx.drawImage(CLOUDS[Math.floor(o.seed)%3],o.x,o.y,100*o.s,40*o.s);ctx.globalAlpha=1},
   nook(o){const x=o.x,F=FLOOR,y=F-30;if(ok('nook')){const op=o.taken?0:1;contact(x+15,F,20,.3);ctx.drawImage(PROP.nook,x-3,F-32,36,34);
       ctx.fillStyle=`rgba(${op?'255,236,180,.5':'40,34,28,.55'})`;ctx.fillRect(x+3.5,y+4.5,21,8);glow(x+14,y+7,22,'#fff1c4',(.35+.1*Math.sin(wd.t*3+o.seed))*(op?1:.25));return}ctx.fillStyle='#b9a993';rr(x,y,28,30,1.5);ctx.fill();ctx.fillStyle='#a3937d';ctx.fillRect(x,y+29,28,1);
     ctx.strokeStyle='#988870';ctx.lineWidth=.6;ctx.strokeRect(x+3,y+17,22,10);ctx.fillStyle='#8f7f68';ctx.beginPath();ctx.arc(x+14,y+22,1,0,TAU);ctx.fill();
@@ -595,14 +595,14 @@ const DREAM={
     ctx.fillStyle='#eef0ea';ctx.fillRect(x+w/2-.7,y,1.4,h);ctx.fillRect(x,y+h/2-.7,w,1.4);ctx.fillStyle='rgba(0,0,0,.1)';ctx.fillRect(x-2,y+h+2,w+4,1)},
   skyc(o){const x=o.x,w=o.w,gr=ctx.createLinearGradient(0,TOP,0,FLOOR);gr.addColorStop(0,'rgba(220,238,248,.22)');gr.addColorStop(1,'rgba(220,238,248,0)');
     ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(x,TOP);ctx.lineTo(x+w,TOP);ctx.lineTo(x+w+30,FLOOR);ctx.lineTo(x+18,FLOOR);ctx.fill()},
-  fdoor(o){const x=o.x,y=o.y,dh=72,dw=Math.round(dh*.5),P=g&&g.player,nr=P?clamp(1-Math.abs(x+dw/2-P.x)/70,0,1):.25,L=.3+.5*nr+.06*Math.sin(wd.t*3+o.seed);
+  fdoor(o){const x=o.x,y=o.y,dh=72,dw=Math.round(dh*.5),L=g?.12:.3+.06*Math.sin(wd.t*3+o.seed);ctx.globalAlpha=g?.5:1;
     // 宙に浮いた扉：少し開いたすき間から真っ白な光（ドリームコアの定番）
     const gx=x+dw*.82,gr=ctx.createLinearGradient(0,y+dh,0,y+dh+60);gr.addColorStop(0,`rgba(255,246,222,${(L*.3).toFixed(3)})`);gr.addColorStop(1,'rgba(255,246,222,0)');
     ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(gx-3,y+dh);ctx.lineTo(gx+4,y+dh);ctx.lineTo(gx+22,y+dh+60);ctx.lineTo(gx-12,y+dh+60);ctx.fill();
     glow(gx,y+dh/2,dh*.6,'#fff6dc',L*.5);
     ctx.save();ctx.translate(x+dw/2,y+dh/2);ctx.rotate((o.rot||0)*.15);
     {const im=PROP.fdoor;if(im.complete&&im.width)propAt(im,-dw/2,-dh/2,dw,dh)}
-    ctx.restore()},
+    ctx.restore();ctx.globalAlpha=1},
   toy(o){const x=o.x,F=FLOOR,t=o.t;
     if(ok('slide')&&ok('swing_frame')&&ok('swing_seat')&&ok('bear')&&ok('tv')){ctx.save();
       if(t===0){contact(x+24,F,28,.25);ctx.drawImage(PROP.slide,x-3,F-42,52,43)}
@@ -696,7 +696,7 @@ function drawLand(o){const x=o.x,F=FLOOR;ctx.save();ctx.globalAlpha=.85;
 function drawAmb(){
   for(const a of wd.amb){
     if(a.k==='b'){ctx.strokeStyle='rgba(246,250,246,.55)';ctx.lineWidth=.5;ctx.beginPath();ctx.arc(a.x,a.y,a.s,0,TAU);ctx.stroke()}
-    else{ctx.fillStyle='rgba(235,230,210,.35)';ctx.beginPath();ctx.arc(a.x,a.y,a.s,0,TAU);ctx.fill()}}
+    else{ctx.fillStyle='rgba(235,230,210,.22)';ctx.beginPath();ctx.arc(a.x,a.y,a.s,0,TAU);ctx.fill()}}
 }
 // 天井：プール（水面＋蛍光灯）/ 廊下（システム天井）/ 暗い部屋（ちらつく蛍光灯）
 function drawTopBand(){const B=rbg();if(B&&B.pb){pbRows(B,0,TOP);ctx.fillStyle=zS(ZP.top,wd.z,.1);ctx.fillRect(0,0,W,TOP);return}
@@ -880,8 +880,8 @@ const PAT=[
   [['rock',3],['gate',3],['net',2],['urchin',3],['jelly',1],['glitch',.7],['coins',1]],
   [['gate',4],['rock',2],['jelly',3],['urchin',3],['glitch',.9],['coins',1]],
   [['rock',3],['gate',3],['jelly',2],['urchin',2],['glitch',.8],['coins',1]],
-  [['rock',3],['gate',3],['jelly',3],['urchin',3],['fish',2],['glitch',1],['coins',.6]],
-  [['gate',3],['jelly',4],['fish',3],['urchin',2],['glitch',1.2],['rock',2],['coins',.6]],
+  [['rock',3],['gate',3],['jelly',3],['urchin',3],['glitch',1],['coins',2.6]],
+  [['gate',3],['jelly',4],['urchin',2],['glitch',1.2],['rock',2],['coins',3.6]],
   [['coins',1]],
 ];
 const PATFN={rock:patRock,net:patNet,gate:patGate,jelly:patJelly,fish:patFish,urchin:patUrchin,glitch:patGlitch,coins:X=>patCoins(X,null)};
@@ -1034,7 +1034,7 @@ function updGame(dt){
     if(!g.elev&&!g.warp&&g.landF!==g.floor&&g.dist>g.floorEnd-FLOOR_LEN+12){g.landF=g.floor;if(!ROOMBG[g.zone])wd.decor.push({k:'land',x:W+30,par:.35,z:g.zone,seed:Math.random()*9})}
     if(!g.elev)for(const o of wd.decor)if(o.k==='nook'&&!o.drop&&o.x<W-30){o.drop=1;o.taken=1;const miss=keeps.map((v,i)=>v?-1:i).filter(i=>i>=0),id=miss.length&&Math.random()<.75?miss[Math.floor(rand(0,miss.length))]:Math.floor(rand(0,KEEPN));g.items.push({type:'keep',id,x:o.x+16,y:FLOOR-26,by:FLOOR-26,ph:0})}
     if(!g.elev)for(const o of wd.decor)if((o.k==='sky'||o.k==='skyc')&&!o.drop&&o.x<W-24){o.drop=1;if(Math.random()<.45){const sy=o.k==='sky'?o.y+o.h:TOP+2;g.items.push({type:'star',x:o.x+o.w/2,y:sy,by:sy,ph:0})}}
-    if(!g.elev&&!g.warp){g.fishT=(g.fishT??rand(4,8))-dt;if(g.fishT<=0){g.fishT=rand(7,14);patFish(W+10,0)}}
+    
     if(!g.elev&&!g.warp)g.next-=g.speed*dt;
     if(g.next<=0){g.gapK=1;const w=spawnPattern();g.next=w+(lerp(62,32,diff())+rand(0,26))*g.gapK}
     if(g.spDark){g.spDark.s-=g.speed*dt;g.spDark.e-=g.speed*dt;if(g.spDark.e<-40)g.spDark=null}
@@ -1258,8 +1258,8 @@ function drawObjs(){
     if(o.type==='vort')continue;
     const fz=o.frz>0&&!o.stunned;if(fz){ctx.save();ctx.filter='saturate(.15) brightness(1.3)'}
     if(o.type==='lite'){const cx=x+12,gr=ctx.createRadialGradient(cx,y,0,cx,y,o.h*.55);gr.addColorStop(0,'rgba(255,246,214,.2)');gr.addColorStop(1,'rgba(255,246,214,0)');ctx.save();ctx.translate(cx,y);ctx.scale(.7,1);ctx.translate(-cx,-y);ctx.fillStyle=gr;ctx.fillRect(cx-o.h*.6,y-o.h*.6,o.h*1.2,o.h*1.2);ctx.restore();continue}
-    if(o.type==='urchin'||o.type==='glitch'||o.type==='fish'){const c=o.type==='urchin'?[x+8.5,y+8.5,15]:o.type==='glitch'?[x+GS/2,y+GS/2,21]:[x+7,y+5.5,12];glow(c[0],c[1],c[2],'#f7f1e2',.5)}
-    const dk=o.type==='jelly'||o.type==='urchin'||o.type==='fish';if(dk){ctx.save();ctx.shadowColor='rgba(28,16,34,.55)';ctx.shadowBlur=2.5*PK()}
+    if((o.type==='urchin'||o.type==='glitch')&&!o.stunned){const c=o.type==='urchin'?[x+8.5,y+8.5,15]:[x+GS/2,y+GS/2,20],pu=.5+.5*Math.sin(g.t*5+o.ph),gr=ctx.createRadialGradient(c[0],c[1],c[2]*.3,c[0],c[1],c[2]);gr.addColorStop(0,`rgba(150,30,60,${(.3+pu*.1).toFixed(3)})`);gr.addColorStop(1,'rgba(150,30,60,0)');ctx.fillStyle=gr;ctx.fillRect(c[0]-c[2],c[1]-c[2],c[2]*2,c[2]*2)}
+    const dk=o.type==='jelly'||o.type==='urchin'||o.type==='glitch';if(dk){ctx.save();ctx.shadowColor='rgba(60,10,28,.7)';ctx.shadowBlur=3*PK()}
     if(o.type==='rock')drawRock(o);
     else if(o.type==='net')drawNet(o);
     else if(o.type==='jelly'){if(DUCK.complete){const f=Math.floor(g.t*18+o.ph*3)%6,w=23,h=w*DKH/DKW;ctx.save();ctx.translate(x+8,y+9);
@@ -1536,7 +1536,7 @@ function gameOver(clear){
   if(isNew){best=sc;store.set('sd_best',best)}
   if(d>bestDist){bestDist=d;store.set('sd_bestDist',bestDist)}
   {const r=store.get('sd_recent',[]);r.push(d);store.set('sd_recent',r.slice(-5))}
-  lastResult={score:sc,dist:d};
+  lastResult={score:sc,dist:d};try{makeCard(sc,d,clear?'WAKE UP':'B'+g.floor,g.player.kind)}catch(e){cardFile=null}
   $('ovScore').textContent=sc;$('ovBest').textContent=best;$('bestVal').textContent=best;
   $('newRec').classList.toggle('hidden',!isNew);$('ovFloor').textContent=clear?'WAKE UP':'B'+g.floor;$('over').classList.toggle('clear',!!clear);
   const bk=$('brk');bk.innerHTML='';
@@ -1561,9 +1561,28 @@ function showTitle(){state='title';g=null;wd.z=0;wd.speed=28;pointers.clear();
 function pauseGame(){if(state!=='play')return;state='paused';pointers.clear();$('pause').classList.remove('hidden');if(AU.ctx)AU.ctx.suspend()}
 function resumeGame(){if(state!=='paused')return;state='play';$('pause').classList.add('hidden');auInit();last=performance.now()}
 function toggleMute(){AU.muted=!AU.muted;store.set('sd_mute',AU.muted);if(AU.master)AU.master.gain.value=AU.muted?0:.5;$('btnMute').classList.toggle('off',AU.muted)}
+// シェア用の結果カード（1080×1350）：最後の画面を背景に、スコア・階・キャラ
+let cardFile=null;
+function makeCard(sc,d,fl,kind){cardFile=null;const Wc=1080,Hc=1350,c=document.createElement('canvas');c.width=Wc;c.height=Hc;const x=c.getContext('2d');
+  const k=Wc/cv.width;x.drawImage(cv,0,(Hc-cv.height*k)/2,Wc,cv.height*k);
+  x.fillStyle='rgba(16,20,19,.38)';x.fillRect(0,0,Wc,Hc);
+  let gr=x.createLinearGradient(0,Hc*.45,0,Hc);gr.addColorStop(0,'rgba(16,20,19,0)');gr.addColorStop(1,'rgba(16,20,19,.75)');x.fillStyle=gr;x.fillRect(0,0,Wc,Hc);
+  const T=(t,px,py,sz,col,al='center',a=1)=>{x.font=`600 ${sz}px Fredoka, system-ui, sans-serif`;x.textAlign=al;x.textBaseline='middle';x.globalAlpha=a;x.fillStyle='rgba(20,26,26,.45)';x.fillText(t,px,py+sz*.06);x.fillStyle=col;x.fillText(t,px,py);x.globalAlpha=1};
+  x.letterSpacing='8px';T('SUI SUI DIVE',Wc/2,150,64,'#f3f3ef');x.letterSpacing='0px';
+  T(String(sc),Wc/2,470,230,'#f3f3ef');
+  x.fillStyle='rgba(20,24,24,.55)';const pw=230,ph=78;x.beginPath();x.roundRect(Wc/2-pw/2,640-ph/2,pw,ph,ph/2);x.fill();T(fl,Wc/2,642,50,'#f2c46a');
+  T(d+' m',Wc/2,745,46,'#f3f3ef','center',.85);
+  const w=300,f=Math.floor(Date.now()/250)%4;drawFront(x,kind,f,Wc/2-w/2,Hc-w*HFH/FW-150,w,wearHat());
+  T('opppppan.github.io/suisui',Wc/2,Hc-70,36,'#f3f3ef','center',.7);
+  c.toBlob(b=>{if(b)try{cardFile=new File([b],'suisuidive.png',{type:'image/png'})}catch(e){}},'image/png');return c}
 function share(){const text=`SUI SUI DIVE ${lastResult.score} (${lastResult.dist}m) #SUISUIDIVE`;const url=/^https?:$/.test(location.protocol)?location.href:'';
-  if(navigator.share){const d={text};if(url)d.url=url;navigator.share(d).catch(()=>{});return}
-  window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(text)+(url?'&url='+encodeURIComponent(url):''),'_blank','noopener')}
+  // スマホ：画像つきで共有メニューへ
+  if(navigator.share){const d={text};if(url)d.url=url;
+    if(cardFile&&navigator.canShare&&navigator.canShare({files:[cardFile]}))d.files=[cardFile];
+    navigator.share(d).catch(()=>{});return}
+  // パソコン：画像を保存するだけ（画像がなければ文をコピー）
+  if(cardFile){const a=document.createElement('a'),u=URL.createObjectURL(cardFile);a.href=u;a.download='suisuidive.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+  else if(navigator.clipboard)navigator.clipboard.writeText(text+(url?' '+url:'')).catch(()=>{})}
 
 $('btnStart').addEventListener('click',startGame);
 $('btnRetry').addEventListener('click',()=>{if(overReady)startGame()});
