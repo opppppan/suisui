@@ -1112,7 +1112,7 @@ function collect(it){const P=g.player;
     g.magT=7;g.magP=1;sparkle(P.x,P.y,'#f6cdd9',16)}
   else if(it.type==='torch'||it.type==='straw'){const n=2+(P.kind==='orange'?1:0);
     g.wp={k:it.type,n,max:n,cd:0};SFX.wpGet();sparkle(it.x,it.y,'#fff0c0',14);g.wpNew=1}
-  else if(it.type==='swap'){P.kind=P.kind==='orange'?'blue':'orange';P.drowsy=0;P.inv=Math.max(P.inv,.8);SFX.swap();puff(P.x,P.y,14);pop(P.x,P.y-20,'CHANGE!',C.yellow)}
+  else if(it.type==='swap'){P.flip={t0:g.t,from:P.kind};P.kind=P.kind==='orange'?'blue':'orange';P.drowsy=0;P.inv=Math.max(P.inv,.8);SFX.swap();pop(P.x,P.y-20,'CHANGE!',C.yellow)}
 }
 // 道具を使う：懐中電灯＝前を照らして敵を固める／ストロー＝シャボン玉で敵を包んで泡に変える
 function useWp(){if(state!=='play'||!g||!g.wp||g.wp.cd>0)return;const w=g.wp,P=g.player;
@@ -1414,8 +1414,13 @@ function drawShield(){if(!g||!g.lives||state!=='play')return;const P=g.player,x=
   ctx.fillStyle='rgba(220,240,255,.08)';ctx.beginPath();ctx.arc(x,y,12.5,0,TAU);ctx.fill();
   ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.ellipse(x-6,y-7,2.2,1.1,-.7,0,TAU);ctx.fill()}
 function drawPlayer(){const P=g.player;
-  if(state==='play'&&P.inv>0&&Math.floor(g.t*16)%2)return;
-  const row=P.kind==='blue'?2:0;
+  // 入れ替わり：カードをめくるように横に1回転し、裏返った瞬間に別のキャラへ。新しいキャラの色の輪が広がる（点滅はしない）
+  const FL=P.flip&&g.t-P.flip.t0<.8?g.t-P.flip.t0:null;if(P.flip&&FL==null)P.flip=null;
+  if(state==='play'&&P.inv>0&&FL==null&&Math.floor(g.t*16)%2)return;
+  const FT=.4,fk=FL!=null&&FL<FT?Math.cos(Math.PI*FL/FT):1,fx=Math.max(.06,Math.abs(fk));
+  const row=(FL!=null&&FL<FT/2?P.flip.from:P.kind)==='blue'?2:0;
+  if(FL!=null){const nc=P.kind==='blue'?'#8fd6cb':'#ffa86b';ctx.save();ctx.globalCompositeOperation='lighter';glow(P.x,P.y-1,26,nc,.5*Math.max(0,1-FL/.6));ctx.restore();
+    for(let i=0;i<2;i++){const t=(FL-i*.12)/.6;if(t<=0||t>=1)continue;ctx.globalAlpha=(1-t)*.9;ctx.strokeStyle=nc;ctx.lineWidth=1.6*(1-t)+.4;ctx.beginPath();ctx.arc(P.x,P.y-1,10+t*24,0,TAU);ctx.stroke()}ctx.globalAlpha=1}
   const press=state==='play'&&P.wasPress,drowsy=P.kind==='orange'&&P.drowsy>=1&&state==='play';
   const dt_=Math.max(0,g.t-(P.lt||0));P.lt=g.t;P.anim=(P.anim||0)+(state==='dying'?0:(press?16:drowsy?5:9))*dt_;
   const f=Math.floor(P.anim)%8;
@@ -1423,7 +1428,7 @@ function drawPlayer(){const P=g.player;
   if(drowsy){ang+=Math.sin(g.t*2.2)*.12;x+=Math.sin(g.t*3)*.8}
   let al;
   if(state==='dying'){ang=g.dieT*7;al=Math.floor(g.dieT*10)%2?.4:1}
-  {const q=P.sq||0,sx=1+q*.13,sy=1-q*.1;ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.scale(sx,sy);drawSwim(ctx,row,f,0,0,33,0,al,wearHat());ctx.restore();
+  {const q=P.sq||0,sx=(1+q*.13)*fx,sy=1-q*.1;ctx.save();ctx.translate(x,y);ctx.rotate(ang);ctx.scale(sx,sy);drawSwim(ctx,row,f,0,0,33,0,al,wearHat());ctx.restore();
     const H=HAND[row],u=P.anim%1,a0=H[f],a1=H[(f+1)%8],k_=33/CW,hx=(lerp(a0[0],a1[0],u)-CW*.49)*k_*sx,hy=(lerp(a0[1],a1[1],u)-CH*.52)*k_*sy;
     P.hx=x+Math.cos(ang)*hx-Math.sin(ang)*hy;P.hy=y+Math.sin(ang)*hx+Math.cos(ang)*hy;P.ha=ang}
   // 眠い（満タン）：綿菓子がほしい吹き出し（うすく）
