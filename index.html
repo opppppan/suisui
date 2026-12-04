@@ -1156,7 +1156,10 @@ function drawDucks(){const D=g&&g.dk;if(!D||g.elev)return;
     glow(b.x,b.y+bob,10,'#fff3c4',.22*e);rubberDuck(b.x,b.y+bob,Math.max(.01,s),.92,Math.sin(b.t*2.1+i)*.12)});
   for(const l of D.lost){const k=l.t/1.4;rubberDuck(l.x,l.y,.85,(1-k)*.85,Math.sin(l.t*6)*.25);
     if(Math.random()<.3)g.fx.push({k:'b',x:l.x+rand(-3,3),y:l.y+3,vx:rand(-6,6),vy:rand(-25,-10),life:.4,max:.4})}}
-function die(){const P=g.player;state='dying';g.dieT=0;g.shake=6;g.flash=1;P.vy=-30;SFX.hit();sparkle(P.x,P.y,'#ffffff',14);puff(P.x,P.y,10);
+function die(){const P=g.player;
+  // シェア画像用：当たった瞬間の画面を残す（スコア表示なし）
+  try{noHUD=true;render();const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(cv,0,0);g.dieShot=c}catch(e){g.dieShot=null}finally{noHUD=false}
+  state='dying';g.dieT=0;g.shake=6;g.flash=1;P.vy=-30;SFX.hit();sparkle(P.x,P.y,'#ffffff',14);puff(P.x,P.y,10);
   try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}
   pointers.clear();$('btnPause').classList.add('hidden')}
 
@@ -1524,7 +1527,7 @@ function render(){
   if(g&&g.elev){drawElev();drawPlayer()}
   ctx.restore();
   drawPost();drawCam(1/60);
-  if(g){drawAnomPost();drawReveal();drawWarp();drawHUD();drawEndWhite();if(g.flash>0){ctx.fillStyle=`rgba(255,255,255,${(g.flash*.6).toFixed(2)})`;ctx.fillRect(0,0,W,H)}}
+  if(g){drawAnomPost();drawReveal();drawWarp();if(!noHUD)drawHUD();drawEndWhite();if(g.flash>0){ctx.fillStyle=`rgba(255,255,255,${(g.flash*.6).toFixed(2)})`;ctx.fillRect(0,0,W,H)}}
   drawRiso();
 }
 
@@ -1603,19 +1606,19 @@ function showTitle(){state='title';g=null;wd.z=0;wd.speed=28;pointers.clear();
 function pauseGame(){if(state!=='play')return;state='paused';pointers.clear();$('pause').classList.remove('hidden');if(AU.ctx)AU.ctx.suspend()}
 function resumeGame(){if(state!=='paused')return;state='play';$('pause').classList.add('hidden');auInit();last=performance.now()}
 function toggleMute(){AU.muted=!AU.muted;store.set('sd_mute',AU.muted);if(AU.master)AU.master.gain.value=AU.muted?0:.5;$('btnMute').classList.toggle('off',AU.muted)}
-// シェア用の結果カード（1080×1350）：最後の画面を背景に、スコア・階・キャラ
-let cardFile=null;
-function makeCard(sc,d,fl,kind){cardFile=null;const Wc=1080,Hc=1350,c=document.createElement('canvas');c.width=Wc;c.height=Hc;const x=c.getContext('2d');
-  const k=Wc/cv.width;x.drawImage(cv,0,(Hc-cv.height*k)/2,Wc,cv.height*k);
-  x.fillStyle='rgba(16,20,19,.38)';x.fillRect(0,0,Wc,Hc);
+// シェア用の結果カード（1080×1920）：死んだ瞬間の画面全体を背景に、スコア・階・キャラ
+let cardFile=null,noHUD=false;
+function makeCard(sc,d,fl,kind){cardFile=null;const Wc=1080,Hc=1920,c=document.createElement('canvas');c.width=Wc;c.height=Hc;const x=c.getContext('2d');
+  let bg=g&&g.dieShot;if(!bg){noHUD=true;try{render()}finally{noHUD=false}bg=cv}x.drawImage(bg,0,0,Wc,Hc);
+  x.fillStyle='rgba(15,19,18,.45)';x.fillRect(0,0,Wc,Hc);
   let gr=x.createLinearGradient(0,Hc*.45,0,Hc);gr.addColorStop(0,'rgba(16,20,19,0)');gr.addColorStop(1,'rgba(16,20,19,.75)');x.fillStyle=gr;x.fillRect(0,0,Wc,Hc);
   const T=(t,px,py,sz,col,al='center',a=1)=>{x.font=`600 ${sz}px Fredoka, system-ui, sans-serif`;x.textAlign=al;x.textBaseline='middle';x.globalAlpha=a;x.fillStyle='rgba(20,26,26,.45)';x.fillText(t,px,py+sz*.06);x.fillStyle=col;x.fillText(t,px,py);x.globalAlpha=1};
-  x.letterSpacing='8px';T('SUI SUI DIVE',Wc/2,150,64,'#f3f3ef');x.letterSpacing='0px';
-  T(String(sc),Wc/2,470,230,'#f3f3ef');
-  x.fillStyle='rgba(20,24,24,.55)';const pw=230,ph=78;x.beginPath();x.roundRect(Wc/2-pw/2,640-ph/2,pw,ph,ph/2);x.fill();T(fl,Wc/2,642,50,'#f2c46a');
-  T(d+' m',Wc/2,745,46,'#f3f3ef','center',.85);
-  const w=300,f=Math.floor(Date.now()/250)%4;drawFront(x,kind,f,Wc/2-w/2,Hc-w*HFH/FW-150,w,wearHat());
-  T('opppppan.github.io/suisui',Wc/2,Hc-70,36,'#f3f3ef','center',.7);
+  x.letterSpacing='8px';T('SUI SUI DIVE',Wc/2,390,64,'#f3f3ef');x.letterSpacing='0px';
+  T(String(sc),Wc/2,700,230,'#f3f3ef');
+  x.fillStyle='rgba(20,24,24,.55)';const pw=230,ph=78;x.beginPath();x.roundRect(Wc/2-pw/2,870-ph/2,pw,ph,ph/2);x.fill();T(fl,Wc/2,872,50,'#f2c46a');
+  T(d+' m',Wc/2,975,46,'#f3f3ef','center',.85);
+  const w=300,f=Math.floor(Date.now()/250)%4;drawFront(x,kind,f,Wc/2-w/2,Hc-w*HFH/FW-260,w,wearHat());
+  T('opppppan.github.io/suisui',Wc/2,Hc-130,36,'#f3f3ef','center',.7);
   c.toBlob(b=>{if(b)try{cardFile=new File([b],'suisuidive.png',{type:'image/png'})}catch(e){}},'image/png');return c}
 function share(){const text=`SUI SUI DIVE ${lastResult.score} (${lastResult.dist}m) #SUISUIDIVE`;const url=/^https?:$/.test(location.protocol)?location.href:'';
   // スマホ：画像つきで共有メニューへ
